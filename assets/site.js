@@ -38,6 +38,7 @@ var NAV = [
       {href:'/wissen/ressourcen/', label:'Bücher & Ressourcen'}
     ]},
   { label:'Tools', href:'/tools/', items:[
+      {href:'/projekte/hyperocket/rechner/', label:'Funded-Rechner (HypeRocket)'},
       {href:'/fear-greed/', label:'Fear & Greed Index'},
       {href:'/heatzone-chart/', label:'Heatzone Chart'},
       {href:'/sparplan-rechner/', label:'Sparplan-Rechner'},
