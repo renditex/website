@@ -13,7 +13,7 @@
 // Seiten, fuer die ein page_view gezaehlt werden darf.
 const PAGE_IDS = new Set([
   'home', 'tools', 'plattformen', 'ressourcen',
-  'bitopex', 'hyperocket', 'smartit', 'deficircle'
+  'bitopex', 'hyperocket', 'smartit', 'deficircle', 'funded'
 ]);
 
 // Links, die ein link_click ausloesen duerfen, jeweils mit ihrer
@@ -28,6 +28,7 @@ const LINK_CATEGORIES = {
   haltefrist:  'tools',
   scamcheck:   'tools',
   halving:     'tools',
+  funded:      'tools',
   // Wissen
   guide:                  'wissen',
   books:                  'wissen',
@@ -73,7 +74,7 @@ const CATEGORY_LABELS = {
 
 const LINK_LABELS = {
   heatzone: 'BTC Heatzone', fear_greed: 'Fear & Greed', sparplan: 'Sparplan-Rechner',
-  haltefrist: 'Haltefrist-Tracker', scamcheck: 'Scam-Check', halving: 'Halving-Countdown',
+  haltefrist: 'Haltefrist-Tracker', scamcheck: 'Scam-Check', halving: 'Halving-Countdown', funded: 'Funded-Rechner',
   guide: 'Krypto-Guide', books: 'Bücher & Ressourcen',
   book_bitcoin_standard: 'Der Bitcoin Standard', book_orange_pille: 'Die Orange Pille', book_alles_betrug: 'Alles Betrug, außer Bitcoin!',
   bitopex: 'Bitopex', hyperocket: 'HyperRocket', smartit: 'SmartIT', deficircle: 'DeFi Circle',

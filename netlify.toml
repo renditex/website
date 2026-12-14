@@ -59,6 +59,12 @@
   to = "/.netlify/functions/quiz-admin"
   status = 200
 
+# Kurzlink für Videos: renditex.netlify.app/funded
+[[redirects]]
+  from = "/funded"
+  to = "/projekte/hyperocket/rechner/"
+  status = 302
+
 # /links war ein verworfener Linktree-artiger Zwischenstand (siehe
 # ANALYTICS.md-Historie) und existiert nicht mehr als eigene Seite —
 # die normale Startseite ist jetzt der zentrale Einstiegspunkt. Falls

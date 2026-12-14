@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HypeRocket Funded Accounts Rechner | RenditeX</title>
+<meta name="description" content="HypeRocket Funded Accounts erklärt und durchgerechnet: zwei Strategien, Faktor 3x bis 11x und Wachstum mit Zinseszins.">
+<meta property="og:title" content="HypeRocket Funded Accounts Rechner">
+<meta property="og:description" content="Erklärt und durchgerechnet.">
+<meta property="og:type" content="website">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('renditex_theme_v1');
+    if(t !== 'dark' && t !== 'light'){
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+  }catch(e){}
+})();
+</script>
+<link rel="stylesheet" href="/assets/renditex.css?v=46">
+<link rel="stylesheet" href="/assets/funded.css?v=4">
+</head>
+<body id="top">
+
+<header id="rx-top"></header>
+<div id="rx-crumb"></div>
+
+<div class="fr">
+
+<!-- ============ 1. WAS SIND FUNDED ACCOUNTS ============ -->
+<section class="fr-sec fr-first">
+  <div class="fr-wrap fr-center">
+    <h1>Was sind Funded Accounts?</h1>
+    <p class="fr-lead">Du handelst nicht nur mit deinem eigenen Geld, sondern mit einem größeren Handelskonto. Du wählst den Faktor, eine Strategie handelt automatisch, und vom Gewinn bekommst du 65 %.</p>
+
+    <div class="fr-funded">
+      <div class="fr-funded-row">
+        <span class="fr-funded-label">Dein Einsatz</span>
+        <div class="fr-blocks"><i class="own"></i></div>
+        <b>1.000 $</b>
+      </div>
+      <div class="fr-funded-row">
+        <span class="fr-funded-label">Handelskonto</span>
+        <div class="fr-blocks" id="blocks" aria-hidden="true"></div>
+        <b id="accountSize">11.000 $</b>
+      </div>
+    </div>
+
+    <p class="fr-funded-hint">Faktor wählen:</p>
+    <div class="fr-factor fr-factor-big" id="factorsTop" role="group" aria-label="Faktor"></div>
+  </div>
+</section>
+
+<!-- ============ 2. WAS IST HYPEROCKET ============ -->
+<section class="fr-sec fr-alt fr-glow">
+  <div class="fr-wrap fr-center">
+    <img class="fr-logo" src="/assets/img/funded/hyperocket-logo.png" width="329" height="90" alt="HypeRocket">
+    <h2>Was ist HypeRocket?</h2>
+    <p class="fr-lead">Eine Plattform für automatisiertes Krypto-Trading mit Empfehlungsprogramm. Sie baut auf der Trading-Infrastruktur von Bitopex auf.</p>
+    <a class="fr-gold-btn" href="#rechner">Direkt zum Rechner</a>
+  </div>
+</section>
+
+<!-- ============ 3. SO FUNKTIONIERT ES ============ -->
+<section class="fr-sec">
+  <div class="fr-wrap fr-center">
+    <h2>So funktioniert es</h2>
+    <ol class="fr-steps">
+      <li>
+        <span class="n">1</span>
+        <h3>Strategie wählen</h3>
+        <div class="fr-visual"><span class="fr-tag gold">Konservativ</span><span class="fr-tag teal">Momentum</span></div>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <h3>Sie handelt automatisch</h3>
+        <div class="fr-visual"><svg viewBox="0 0 200 70" aria-hidden="true"><path class="fr-draw" d="M6 60L34 46L58 52L88 30L114 38L142 18L166 26L194 6"/></svg></div>
+        <p>Du triffst keine Entscheidungen.</p>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <h3>Gewinne werden geteilt</h3>
+        <div class="fr-visual"><div class="fr-share" role="img" aria-label="65 Prozent für dich, 35 Prozent Affiliates, Unternehmen und Trading"><i style="flex:65">65 %</i><i style="flex:20"></i><i style="flex:10"></i><i style="flex:5"></i></div></div>
+        <p>65 % gehen an dich.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 4. DIE ZWEI STRATEGIEN ============ -->
+<section class="fr-sec fr-alt" id="strategien">
+  <div class="fr-wrap">
+    <h2 class="fr-center fr-xl">Die zwei Strategien</h2>
+    <div class="fr-strategies">
+      <article class="fr-strat core">
+        <h3>Konservativ <small>Core</small></h3>
+        <p>Nutzt schnelle Kurssprünge bei Bitcoin und Ethereum</p>
+        <div class="fr-huge">+33,5 %</div>
+        <div class="fr-huge-sub">in 18 Monaten</div>
+        <svg class="fr-curve" id="curveCore" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Aufsummiertes Ergebnis Juni 2025 bis November 2026"></svg>
+        <div class="fr-curve-axis"><span>Jun 2025</span><span>Nov 2026</span></div>
+        <ul>
+          <li><b>18 / 18</b><span>Monate im Plus</span></li>
+          <li><b>+1,9 %</b><span>im Schnitt pro Monat</span></li>
+          <li><b>−0,8 %</b><span>größter Rückgang</span></li>
+        </ul>
+        <button type="button" class="fr-gold-btn" data-use="core">Mit Konservativ rechnen</button>
+      </article>
+      <article class="fr-strat momentum">
+        <h3>Momentum <small>Rückrechnung</small></h3>
+        <p>Folgt Trends auf 20 Kryptomärkten, mit Stop</p>
+        <div class="fr-huge">+24,4 %</div>
+        <div class="fr-huge-sub">2026, Januar bis November</div>
+        <svg class="fr-curve" id="curveMom" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Aufsummiertes Ergebnis April 2021 bis November 2026"></svg>
+        <div class="fr-curve-axis"><span>Apr 2021</span><span>Nov 2026</span></div>
+        <ul>
+          <li><b>63 / 68</b><span>Monate im Plus</span></li>
+          <li><b>+86 %</b><span>im Jahr 2025</span></li>
+          <li><b>−5,9 %</b><span>größter Rückgang</span></li>
+        </ul>
+        <button type="button" class="fr-gold-btn" data-use="momentum">Mit Momentum rechnen</button>
+      </article>
+    </div>
+    <p class="fr-small fr-center">Werte bei 1× nach Kosten, Datenblätter Dezember 2026.</p>
+  </div>
+</section>
+
+<!-- ============ 5. RECHNER ============ -->
+<section class="fr-sec" id="rechner">
+  <div class="fr-wrap">
+    <h2 class="fr-center fr-xl">So wächst dein Investment</h2>
+    <noscript><p class="fr-error">Für den Rechner muss JavaScript aktiviert sein.</p></noscript>
+
+    <div class="fr-toolbar">
+      <div class="fr-tabs" role="tablist" aria-label="Rechner wählen">
+        <button type="button" role="tab" id="tabInv" aria-controls="panelInv" aria-selected="true">Investor</button>
+        <button type="button" role="tab" id="tabAff" aria-controls="panelAff" aria-selected="false" tabindex="-1">Affiliate</button>
+      </div>
+      <div class="fr-tools">
+        <button type="button" class="fr-ghost" id="copyLink">Link kopieren</button>
+        <button type="button" class="fr-ghost" id="videoMode" aria-pressed="false">Video-Modus</button>
+      </div>
+    </div>
+
+    <div class="fr-inputs">
+      <div class="fr-field">
+        <div id="basisWrap">
+          <label for="basis">Dein Einsatz (USD)</label>
+          <input id="basis" type="text" inputmode="decimal" value="1.000" autocomplete="off">
+        </div>
+        <div id="kundeWrap" hidden>
+          <label for="kunde">Einsatz je Kunde (USD)</label>
+          <input id="kunde" type="text" inputmode="decimal" value="1.000" autocomplete="off">
+        </div>
+      </div>
+
+      <fieldset class="fr-field fr-wide">
+        <legend>Strategie</legend>
+        <div class="fr-chips" id="stratChips">
+          <button type="button" data-s="core">Konservativ</button>
+          <button type="button" data-s="momentum">Momentum</button>
+          <button type="button" data-s="own">Eigene Annahme</button>
+        </div>
+        <div class="fr-row" id="ownScenario" hidden>
+          <div class="fr-suffix"><input id="pct" type="text" inputmode="text" value="1,9" aria-label="Monatsergebnis bei 1× in Prozent" autocomplete="off"><span>% pro Monat bei 1×</span></div>
+          <div class="fr-chips" id="scenarios">
+            <button type="button" data-pct="1.9">1,9 %</button>
+            <button type="button" data-pct="0">0 %</button>
+            <button type="button" data-pct="-1">−1 %</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fr-field">
+        <legend>Faktor</legend>
+        <div class="fr-factor" id="factors"></div>
+      </fieldset>
+
+    </div>
+
+    <p class="fr-error" id="error" role="alert" hidden></p>
+
+    <!-- ---- Investor ---- -->
+    <div id="panelInv" role="tabpanel" aria-labelledby="tabInv">
+      <div id="invResult">
+        <div class="fr-result">
+          <div class="fr-mode" id="modeChips" role="group" aria-label="Was passiert mit deinem Gewinn">
+            <button type="button" data-z="1" aria-pressed="true">Mit Zinseszins</button>
+            <button type="button" data-z="0" aria-pressed="false">Gewinne auszahlen</button>
+          </div>
+          <div class="fr-cap" id="bigCap"></div>
+          <div class="fr-big" id="bigValue"></div>
+          <div class="fr-sub" id="bigSub"></div>
+
+          <div class="fr-slider">
+            <label for="monate">Zeitleiste <b class="js-months-label"></b></label>
+            <input type="range" id="monate" class="js-months" min="1" max="24" step="1" value="12">
+            <div class="fr-ticks" aria-hidden="true"><span style="--t:0">1</span><span style="--t:.2174">6</span><span style="--t:.4783">12</span><span style="--t:.7391">18</span><span style="--t:1">24</span></div>
+          </div>
+
+          <div class="fr-chart" id="chart">
+            <svg id="chartSvg" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="Verlauf deines Investments"></svg>
+            <div id="chartLabels"></div>
+            <span class="fr-cursor" id="cursor" hidden></span>
+          </div>
+          <div class="fr-curve-axis"><span id="axisFrom"></span><span id="axisTo"></span></div>
+          <div class="fr-legend">
+            <span class="z">Mit Zinseszins <b id="endZ"></b></span>
+            <span class="p">Gewinne ausgezahlt <b id="endP"></b></span>
+          </div>
+          <p class="fr-readout" id="readout" aria-live="polite">Über die Grafik fahren oder tippen für einzelne Monate.</p>
+          <button type="button" class="fr-gold-btn" id="play">▶ Abspielen</button>
+          <p class="fr-small" id="repeatNote">Beispielrechnung: so, als würden sich die bisherigen Monatswerte wiederholen.</p>
+          <p class="fr-small" id="hugeNote" hidden>Reine Rechnung: In der Praxis lässt sich ein Account nicht beliebig vergrößern.</p>
+        </div>
+
+        <details class="fr-fold" id="foldMonths">
+          <summary>Monat für Monat</summary>
+          <div class="fr-tiles" id="tiles"></div>
+          <p class="fr-small" id="tilesNote"></p>
+        </details>
+
+        <details class="fr-fold">
+          <summary>So teilt sich der Gewinn</summary>
+          <div class="fr-cards">
+            <div><span>65 % du</span><b id="sInv"></b></div>
+            <div><span>20 % Affiliates</span><b id="sAff"></b></div>
+            <div><span>10 % Unternehmen</span><b id="sCom"></b></div>
+            <div><span>5 % Trading</span><b id="sTra"></b></div>
+          </div>
+        </details>
+
+        <details class="fr-fold">
+          <summary>Alle Faktoren im Vergleich</summary>
+          <div class="fr-bars" id="compare"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ---- Affiliate ---- -->
+    <div id="panelAff" role="tabpanel" aria-labelledby="tabAff" hidden>
+      <p class="fr-error" id="affError" role="alert" hidden></p>
+
+      <div id="affResult">
+        <div class="fr-result">
+          <div class="fr-mode" id="affModes" role="group" aria-label="Was möchtest du ausrechnen">
+            <button type="button" data-a="have" aria-pressed="true">Ich habe Kunden</button>
+            <button type="button" data-a="want" aria-pressed="false">Ich will verdienen</button>
+          </div>
+
+          <div class="fr-ask" id="haveWrap">
+            <div class="fr-slider">
+              <label for="kundenSlider">So viele Kunden habe ich <b id="kundenLabel"></b></label>
+              <input type="range" id="kundenSlider" min="1" max="100" step="1" value="10">
+            </div>
+            <div class="fr-row fr-middle">
+              <div class="fr-chips" id="custChips">
+                <button type="button" data-k="1">1</button><button type="button" data-k="10">10</button><button type="button" data-k="50">50</button><button type="button" data-k="100">100</button>
+              </div>
+              <div class="fr-suffix"><input id="kunden" type="text" inputmode="numeric" value="10" aria-label="Anzahl direkter Kunden" autocomplete="off"><span>Kunden</span></div>
+            </div>
+          </div>
+
+          <div class="fr-ask" id="wantWrap" hidden>
+            <label for="ziel">So viel will ich im Monat verdienen</label>
+            <div class="fr-row fr-middle">
+              <div class="fr-suffix"><input id="ziel" type="text" inputmode="decimal" value="500" autocomplete="off"><span>USD</span></div>
+              <div class="fr-chips" id="zielChips">
+                <button type="button" data-w="100">100</button><button type="button" data-w="500">500</button><button type="button" data-w="1000">1.000</button><button type="button" data-w="5000">5.000</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fr-cap" id="affCap"></div>
+          <div class="fr-big" id="affBig"></div>
+          <div class="fr-sub" id="affSub"></div>
+          <div class="fr-people" id="people" aria-hidden="true"></div>
+          <div class="fr-slider">
+            <label for="monate2">Zeitleiste <b class="js-months-label"></b></label>
+            <input type="range" id="monate2" class="js-months" min="1" max="24" step="1" value="12">
+          </div>
+          <div class="fr-total" id="affTotal"></div>
+        </div>
+        <div class="fr-cards">
+          <div><span>Gewinn je Kunde im Monat</span><b id="aProfit"></b></div>
+          <div><span>Du bekommst je Kunde</span><b id="aPer"></b></div>
+          <div><span>Kunden</span><b id="aCust"></b></div>
+          <div><span>Einsatz deiner Kunden</span><b id="aVolume"></b></div>
+        </div>
+      </div>
+
+      <details class="fr-fold">
+        <summary>So setzen sich die 20 % für Affiliates zusammen</summary>
+        <div class="fr-pool">
+          <span style="flex:11">11 % Matching<small>15 Level, Level 1: 4 %</small></span>
+          <span style="flex:6.6">bis 6,6 %<small>Infinity-Ränge</small></span>
+          <span style="flex:2.4" class="planned">bis 2,4 %<small>Pools, in Planung</small></span>
+        </div>
+        <p class="fr-small">Gerechnet wird nur Level 1, also deine direkten Kunden.</p>
+      </details>
+
+      <details class="fr-fold">
+        <summary>Satz anpassen</summary>
+        <div class="fr-inputs">
+          <div class="fr-field">
+            <label for="rate">Level-1-Satz</label>
+            <div class="fr-suffix"><input id="rate" type="text" inputmode="decimal" value="4" autocomplete="off"><span>%</span></div>
+            <small id="rateNote"></small>
+          </div>
+          <div class="fr-field">
+            <label for="own">Eigener Gewinn je Kunde und Monat (USD)</label>
+            <input id="own" type="text" inputmode="decimal" value="" placeholder="leer = berechnet" autocomplete="off">
+          </div>
+          <fieldset class="fr-field">
+            <legend>Worauf bezieht sich der Satz?</legend>
+            <div class="fr-chips" id="baseChips">
+              <button type="button" data-base="total" aria-pressed="true">Gesamter Gewinn</button>
+              <button type="button" data-base="pool" aria-pressed="false">20 % Anteil</button>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+    </div>
+
+    <details class="fr-fold">
+      <summary>So wird gerechnet</summary>
+      <ul class="fr-rules">
+        <li>Monatswerte aus dem Core Data Sheet und dem Momentum Factsheet (Dezember 2026). Die Momentum-Werte sind eine Rückrechnung, keine Kontoergebnisse; im Livehandel ist laut Factsheet weniger zu erwarten.</li>
+        <li>Der Faktor vergrößert Gewinne und Verluste gleichermaßen. Welcher Faktor zu welcher Strategie gehört, ist offen.</li>
+        <li>Von Gewinnen gehen 65 % an dich. Verluste werden zuerst ausgeglichen, bevor wieder geteilt wird (Annahme).</li>
+        <li>Die Zeitleiste spielt die Monatswerte der Reihe nach ab: Konservativ Juni 2025 bis November 2026, Momentum Dezember 2025 bis November 2026. Danach beginnt die Reihe von vorn.</li>
+        <li>Mit Zinseszins wird dein Anteil jeden Monat wieder angelegt. Ob und wie das beim Account möglich ist, hängt von den Produktregeln ab.</li>
+        <li>Kosten für den Account, weitere Gebühren und Steuern sind nicht eingerechnet. Alle Beträge in USD.</li>
+      </ul>
+    </details>
+
+    <div class="fr-foot">
+      <p>Szenariorechnung mit deinen Eingaben und Werten aus der Vergangenheit, keine Zusage. Keine Anlageberatung. Trading kann zu Verlusten führen.</p>
+      <p><a href="https://hyperocket.io/?ref=RenditeX" target="_blank" rel="sponsored noopener">HypeRocket öffnen (Affiliate-Link, Werbung)</a> · <a href="/projekte/hyperocket/">Mein HypeRocket-Praxistest</a></p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer id="rx-foot"></footer>
+
+<script src="/assets/site.js?v=46"></script>
+<script src="/assets/analytics.js?v=46"></script>
+<script src="/assets/funded-calc.js?v=4"></script>
+<script src="/assets/funded.js?v=4"></script>
+<script>
+RX.header();
+RX.breadcrumb({
+  trail: [
+    {label:'Start', href:'/'},
+    {label:'Praxistests', href:'/projekte/'},
+    {label:'HyperRocket', href:'/projekte/hyperocket/'},
+    {label:'Funded-Rechner', current:true}
+  ]
+});
+RX.footer();
+RX.analytics.wireClicks();
+RX.analytics.trackPageView('funded');
+</script>
+</body>
+</html>
