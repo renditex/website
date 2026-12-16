@@ -23,7 +23,7 @@
 })();
 </script>
 <link rel="stylesheet" href="/assets/renditex.css?v=46">
-<link rel="stylesheet" href="/assets/funded.css?v=4">
+<link rel="stylesheet" href="/assets/funded.css?v=5">
 </head>
 <body id="top">
 
@@ -133,7 +133,7 @@
 <!-- ============ 5. RECHNER ============ -->
 <section class="fr-sec" id="rechner">
   <div class="fr-wrap">
-    <h2 class="fr-center fr-xl">So wächst dein Investment</h2>
+    <h2 class="fr-center fr-xl" id="calcTitle">So wächst dein Investment</h2>
     <noscript><p class="fr-error">Für den Rechner muss JavaScript aktiviert sein.</p></noscript>
 
     <div class="fr-toolbar">
@@ -147,29 +147,39 @@
       </div>
     </div>
 
-    <div class="fr-inputs">
+    <div class="fr-choice" id="affModes" role="group" aria-label="Was möchtest du ausrechnen" hidden>
+      <button type="button" data-a="want" aria-pressed="true"><b>Ich will verdienen</b><span>Wie viele Kunden brauche ich?</span></button>
+      <button type="button" data-a="have" aria-pressed="false"><b>Ich habe Kunden</b><span>Wie viel verdiene ich damit?</span></button>
+    </div>
+
+    <div id="invInputSlot"></div>
+    <div class="fr-inputs" id="sharedInputs">
       <div class="fr-field">
         <div id="basisWrap">
           <label for="basis">Dein Einsatz (USD)</label>
           <input id="basis" type="text" inputmode="decimal" value="1.000" autocomplete="off">
         </div>
         <div id="kundeWrap" hidden>
-          <label for="kunde">Einsatz je Kunde (USD)</label>
+          <div class="fr-label-row"><label for="kunde">Einsatz je Kunde (USD)</label><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="So viel Geld setzt ein Kunde von dir ein. Beispiel: Anna meldet sich über deinen Link an und startet mit 1.000 USD.">?</button></div>
           <input id="kunde" type="text" inputmode="decimal" value="1.000" autocomplete="off">
         </div>
       </div>
 
       <fieldset class="fr-field fr-wide">
-        <legend>Strategie</legend>
+        <legend><span id="stratLegend">Strategie</span><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Die Strategie handelt automatisch. Konservativ läuft gleichmäßiger, Momentum hat mehr Schwung.">?</button></legend>
         <div class="fr-chips" id="stratChips">
           <button type="button" data-s="core">Konservativ</button>
           <button type="button" data-s="momentum">Momentum</button>
-          <button type="button" data-s="own">Eigene Annahme</button>
+        </div>
+        <div class="fr-label-row fr-data-label"><span>Womit soll gerechnet werden?</span><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Echte Monate: Der Rechner nimmt die Monatswerte aus dem Datenblatt, mit starken und schwächeren Monaten. Fester Durchschnitt: Jeden Monat kommt derselbe Wert heraus. Er ist mit dem Schnitt der Strategie vorausgefüllt (bei Momentum: die letzten 12 Monate), du kannst ihn aber ändern.">?</button></div>
+        <div class="fr-chips" id="dataChips">
+          <button type="button" data-d="hist">Echte Monate</button>
+          <button type="button" data-d="avg">Fester Durchschnitt</button>
         </div>
         <div class="fr-row" id="ownScenario" hidden>
           <div class="fr-suffix"><input id="pct" type="text" inputmode="text" value="1,9" aria-label="Monatsergebnis bei 1× in Prozent" autocomplete="off"><span>% pro Monat bei 1×</span></div>
           <div class="fr-chips" id="scenarios">
-            <button type="button" data-pct="1.9">1,9 %</button>
+            <button type="button" data-pct="avg" id="avgChip">Schnitt 1,9 %</button>
             <button type="button" data-pct="0">0 %</button>
             <button type="button" data-pct="-1">−1 %</button>
           </div>
@@ -177,7 +187,7 @@
       </fieldset>
 
       <fieldset class="fr-field">
-        <legend>Faktor</legend>
+        <legend><span id="factorLegend">Faktor</span><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="So viel größer ist das Handelskonto. Bei 11× wird aus 1.000 USD Einsatz ein Konto mit 11.000 USD, und das Handelsergebnis wird mit 11 multipliziert.">?</button></legend>
         <div class="fr-factor" id="factors"></div>
       </fieldset>
 
@@ -248,51 +258,42 @@
 
       <div id="affResult">
         <div class="fr-result">
-          <div class="fr-mode" id="affModes" role="group" aria-label="Was möchtest du ausrechnen">
-            <button type="button" data-a="have" aria-pressed="true">Ich habe Kunden</button>
-            <button type="button" data-a="want" aria-pressed="false">Ich will verdienen</button>
+          <div class="fr-ask" id="wantWrap">
+            <div class="fr-ask-head"><label for="zielSlider">So viel will ich im Monat verdienen</label><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Zieh den Regler auf deinen Wunschbetrag oder tippe ihn ein. Darunter siehst du sofort, wie viele Kunden du dafür brauchst.">?</button></div>
+            <div class="fr-suffix fr-amount"><input id="ziel" type="text" inputmode="decimal" value="500" aria-label="Wunschverdienst im Monat in USD" autocomplete="off"><span>USD im Monat</span></div>
+            <div class="fr-slider"><input type="range" id="zielSlider" min="100" max="5000" step="100" value="500"></div>
           </div>
 
-          <div class="fr-ask" id="haveWrap">
-            <div class="fr-slider">
-              <label for="kundenSlider">So viele Kunden habe ich <b id="kundenLabel"></b></label>
-              <input type="range" id="kundenSlider" min="1" max="100" step="1" value="10">
-            </div>
-            <div class="fr-row fr-middle">
-              <div class="fr-chips" id="custChips">
-                <button type="button" data-k="1">1</button><button type="button" data-k="10">10</button><button type="button" data-k="50">50</button><button type="button" data-k="100">100</button>
-              </div>
-              <div class="fr-suffix"><input id="kunden" type="text" inputmode="numeric" value="10" aria-label="Anzahl direkter Kunden" autocomplete="off"><span>Kunden</span></div>
-            </div>
-          </div>
-
-          <div class="fr-ask" id="wantWrap" hidden>
-            <label for="ziel">So viel will ich im Monat verdienen</label>
-            <div class="fr-row fr-middle">
-              <div class="fr-suffix"><input id="ziel" type="text" inputmode="decimal" value="500" autocomplete="off"><span>USD</span></div>
-              <div class="fr-chips" id="zielChips">
-                <button type="button" data-w="100">100</button><button type="button" data-w="500">500</button><button type="button" data-w="1000">1.000</button><button type="button" data-w="5000">5.000</button>
-              </div>
-            </div>
+          <div class="fr-ask" id="haveWrap" hidden>
+            <div class="fr-ask-head"><label for="kundenSlider">So viele Kunden habe ich</label><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Kunden sind Leute, die sich direkt über deinen Link anmelden und Geld einsetzen. Zieh den Regler oder tippe die Zahl ein.">?</button></div>
+            <div class="fr-suffix fr-amount"><input id="kunden" type="text" inputmode="numeric" value="10" aria-label="Anzahl direkter Kunden" autocomplete="off"><span>Kunden</span></div>
+            <div class="fr-slider"><input type="range" id="kundenSlider" min="1" max="100" step="1" value="10"></div>
           </div>
 
           <div class="fr-cap" id="affCap"></div>
           <div class="fr-big" id="affBig"></div>
           <div class="fr-sub" id="affSub"></div>
           <div class="fr-people" id="people" aria-hidden="true"></div>
-          <div class="fr-slider">
-            <label for="monate2">Zeitleiste <b class="js-months-label"></b></label>
-            <input type="range" id="monate2" class="js-months" min="1" max="24" step="1" value="12">
+
+          <h3 class="fr-how">So kommt die Zahl zustande</h3>
+          <ol class="fr-chain">
+            <li><span id="c1a"></span><b id="c1b"></b><small id="c1c"></small></li>
+            <li><span><span id="c2a"></span><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Dein Anteil wird vom gesamten Gewinn auf dem Konto deines Kunden berechnet, bevor er aufgeteilt wird (65 % bekommt dein Kunde). Die 4 % gelten für Leute, die sich direkt über deinen Link anmelden (Level 1).">?</button></span><b id="c2b"></b><small id="c2c"></small></li>
+            <li><span id="c3a"></span><b id="c3b"></b><small id="c3c"></small></li>
+          </ol>
+
+          <div class="fr-later">
+            <div class="fr-slider">
+              <div class="fr-slider-head"><label for="monate2">Und über mehrere Monate? <b class="js-months-label"></b></label><button type="button" class="fr-help" aria-label="Erklärung" aria-expanded="false" data-help="Zieh den Regler, um zu sehen, was mit diesem Monatsschnitt zusammenkommt. Der Betrag pro Monat bleibt dabei gleich.">?</button></div>
+              <input type="range" id="monate2" class="js-months" min="1" max="24" step="1" value="12">
+            </div>
+            <div class="fr-total" id="affTotal"></div>
           </div>
-          <div class="fr-total" id="affTotal"></div>
-        </div>
-        <div class="fr-cards">
-          <div><span>Gewinn je Kunde im Monat</span><b id="aProfit"></b></div>
-          <div><span>Du bekommst je Kunde</span><b id="aPer"></b></div>
-          <div><span>Kunden</span><b id="aCust"></b></div>
-          <div><span>Einsatz deiner Kunden</span><b id="aVolume"></b></div>
         </div>
       </div>
+
+      <p class="fr-adjust">Du willst mit anderen Zahlen rechnen? Ändere sie hier:</p>
+      <div id="affInputSlot"></div>
 
       <details class="fr-fold">
         <summary>So setzen sich die 20 % für Affiliates zusammen</summary>
@@ -334,6 +335,7 @@
         <li>Der Faktor vergrößert Gewinne und Verluste gleichermaßen. Welcher Faktor zu welcher Strategie gehört, ist offen.</li>
         <li>Von Gewinnen gehen 65 % an dich. Verluste werden zuerst ausgeglichen, bevor wieder geteilt wird (Annahme).</li>
         <li>Die Zeitleiste spielt die Monatswerte der Reihe nach ab: Konservativ Juni 2025 bis November 2026, Momentum Dezember 2025 bis November 2026. Danach beginnt die Reihe von vorn.</li>
+        <li>Affiliate: Der Betrag pro Monat ist der Durchschnitt der ersten 12 Monate dieser Reihe, ohne Zinseszins. Über mehrere Monate wird mit diesem Schnitt weitergerechnet.</li>
         <li>Mit Zinseszins wird dein Anteil jeden Monat wieder angelegt. Ob und wie das beim Account möglich ist, hängt von den Produktregeln ab.</li>
         <li>Kosten für den Account, weitere Gebühren und Steuern sind nicht eingerechnet. Alle Beträge in USD.</li>
       </ul>
@@ -352,8 +354,8 @@
 
 <script src="/assets/site.js?v=47"></script>
 <script src="/assets/analytics.js?v=46"></script>
-<script src="/assets/funded-calc.js?v=4"></script>
-<script src="/assets/funded.js?v=4"></script>
+<script src="/assets/funded-calc.js?v=5"></script>
+<script src="/assets/funded.js?v=5"></script>
 <script>
 RX.header();
 RX.breadcrumb({

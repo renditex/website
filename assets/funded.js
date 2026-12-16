@@ -13,12 +13,12 @@
   var SHORT = function(m){ return MONTHS[m.month] + ' ' + m.year; };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var state = { strategy:'core', factor:11, compound:true, base:'total', affMode:'have', tab:'inv' };
+  var state = { strategy:'core', data:'hist', factor:11, compound:true, base:'total', affMode:'want', tab:'inv' };
   var playTimer = null, chartData = null;
 
   /* ---------- Eingaben ---------- */
   function readShared(){
-    var errors = [], own = state.strategy === 'own';
+    var errors = [], own = state.data === 'avg';
     var basis = F.parse($('basis').value, true);
     var p = F.parse($('pct').value);
     var badBasis = basis === null || !(basis > 0) || basis > 1e9;
@@ -44,7 +44,7 @@
   }
   function selection(v){
     var months = [], i;
-    if(state.strategy === 'own'){
+    if(state.data === 'avg'){
       if(v.pct === null) return null;
       for(i = 0; i < v.months; i++) months.push({ pct:v.pct });
     } else {
@@ -53,6 +53,12 @@
     }
     return { months:months };
   }
+  /* Schnitt der abgespielten Monate, auf eine Nachkommastelle: Vorgabe für „Fester Durchschnitt“. */
+  function average(){
+    var list = cycle();
+    return Math.round(list.reduce(function(s, m){ return s + m.pct; }, 0) / list.length * 10) / 10;
+  }
+  function setPct(x){ $('pct').value = String(x).replace('-', '−').replace('.', ','); }
   function monthsText(n){ return n === 1 ? '1 Monat' : n + ' Monate'; }
 
   /* ---------- Erklärgrafik Funded Account ---------- */
@@ -147,20 +153,32 @@
     input.style.setProperty('--p', ((input.value - input.min) / (input.max - input.min) * 100) + '%');
   }
   function renderPickers(v){
-    var own = state.strategy === 'own';
+    var own = state.data === 'avg';
+    press('#dataChips button', function(b){ return b.getAttribute('data-d') === state.data; });
+    $('avgChip').textContent = 'Schnitt ' + nf1.format(average()) + ' %';
     press('#stratChips button', function(b){ return b.getAttribute('data-s') === state.strategy; });
     press('#modeChips button', function(b){ return (b.getAttribute('data-z') === '1') === state.compound; });
     $('ownScenario').hidden = !own;
-    $('repeatNote').hidden = own;
+    $('repeatNote').textContent = own
+      ? 'Beispielrechnung: so, als käme jeden Monat dasselbe Ergebnis heraus.'
+      : 'Beispielrechnung: so, als würden sich die bisherigen Monatswerte wiederholen.';
     $('basisWrap').hidden = state.tab !== 'inv';
     $('kundeWrap').hidden = state.tab !== 'aff';
-    press('#scenarios button', function(b){ return +b.getAttribute('data-pct') === v.pct; });
+    var aff = state.tab === 'aff', box = $('sharedInputs'), slot = $(aff ? 'affInputSlot' : 'invInputSlot');
+    if(slot.nextElementSibling !== box && box.parentNode !== slot){
+      if(aff) slot.appendChild(box); else slot.parentNode.insertBefore(box, slot.nextSibling);
+    }
+    $('affModes').hidden = !aff;
+    $('calcTitle').textContent = aff ? 'So verdienst du als Affiliate' : 'So wächst dein Investment';
+    $('stratLegend').textContent = aff ? 'Strategie deiner Kunden' : 'Strategie';
+    $('factorLegend').textContent = aff ? 'Faktor deiner Kunden' : 'Faktor';
+    press('#scenarios button', function(b){ var x = b.getAttribute('data-pct'); return (x === 'avg' ? average() : +x) === v.pct; });
     all('.js-months-label').forEach(function(el){ el.textContent = monthsText(v.months); });
     all('.js-months').forEach(function(el){ el.value = v.months; setFill(el); });
   }
 
   function renderTiles(basis, n){
-    if(state.strategy === 'own') return;
+    if(state.data === 'avg') return;
     var list = cycle();
     var max = Math.max.apply(null, list.map(function(m){ return Math.abs(m.pct); }));
     $('tiles').innerHTML = list.map(function(m, i){
@@ -216,7 +234,7 @@
         '<span class="f">' + f + '×</span></button>';
     }).join('');
 
-    $('foldMonths').hidden = state.strategy === 'own';
+    $('foldMonths').hidden = state.data === 'avg';
     renderTiles(v.basis, n);
   }
 
@@ -244,6 +262,8 @@
 
   /* ---------- Affiliate ---------- */
   var PERSON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.4"/><path d="M3.5 22c0-5 3.8-8.4 8.5-8.4s8.5 3.4 8.5 8.4z"/></svg>';
+  /* Der Monatsschnitt kommt immer aus 12 Monaten; die Zeitleiste ändert nur die Summe. */
+  var AFF_MONTHS = 12;
   function renderAffiliate(v){
     var errors = [];
     var want = state.affMode === 'want';
@@ -272,51 +292,59 @@
     press('#affModes button', function(b){ return b.getAttribute('data-a') === state.affMode; });
     $('haveWrap').hidden = want;
     $('wantWrap').hidden = !want;
-    press('#zielChips button', function(b){ return +b.getAttribute('data-w') === goal; });
-    if(!badK && k !== null){
-      $('kundenSlider').value = k;
-      $('kundenLabel').textContent = nf0.format(k);
-    }
+    if(!badK && k !== null) $('kundenSlider').value = k;
+    if(!badGoal && goal !== null) $('zielSlider').value = goal;
     setFill($('kundenSlider'));
+    setFill($('zielSlider'));
 
-    var sel = selection(v), out = null, n = 0;
+    var sel = selection({ pct:v.pct, months:AFF_MONTHS }), out = null;
     if(!errors.length && sel){
-      n = sel.months.length;
-      var profit = ownRaw !== null ? ownRaw : F.run(stake, state.factor, sel.months, false).split.distributable / n;
-      out = F.affiliate({ profit:profit, rate:rate, base:state.base, customers:1, months:n });
+      var profit = ownRaw !== null ? ownRaw : F.run(stake, state.factor, sel.months, false).split.distributable / AFF_MONTHS;
+      out = F.affiliate({ profit:profit, rate:rate, base:state.base, customers:1, months:1 });
       if(out.error){ errors.push('Dieser Satz läge über dem gesamten Affiliate-Anteil von 20 %. Bitte einen kleineren Satz wählen.'); out = null; }
     } else if(!sel){
-      errors.push('Bitte zuerst die Eingaben oben prüfen.');
+      errors.push('Bitte zuerst das Monatsergebnis prüfen.');
     }
     showError('affError', errors);
     $('affResult').hidden = !out;
     if(!out) return;
 
-    var per = out.perCustomer;
+    var per = out.perCustomer, n = v.months;
     var customers = want ? (per > 0 ? Math.ceil(goal / per - 1e-9) : null) : k;
+    var kunden = function(x){ return nf0.format(x) + (x === 1 ? ' Kunde' : ' Kunden'); };
     if(want){
-      $('affCap').textContent = 'Für ' + usd(goal) + ' im Monat brauchst du';
-      $('affBig').textContent = customers === null ? '—' : nf0.format(customers) + (customers === 1 ? ' Kunde' : ' Kunden');
+      $('affCap').textContent = 'Dafür brauchst du';
+      $('affBig').textContent = customers === null ? '—' : kunden(customers);
       $('affSub').textContent = customers === null ? 'In diesem Szenario gibt es keine Provision.' : 'mit je ' + usd(stake) + ' Einsatz';
     } else {
-      $('affCap').textContent = 'Du verdienst im Schnitt pro Monat';
+      $('affCap').textContent = 'Du verdienst im Schnitt';
       $('affBig').textContent = usd(per * customers);
-      $('affSub').textContent = nf0.format(customers) + (customers === 1 ? ' Kunde' : ' Kunden') + ' mit je ' + usd(stake) + ' Einsatz';
+      $('affSub').textContent = 'im Monat, mit ' + kunden(customers) + ' und je ' + usd(stake) + ' Einsatz';
     }
     var shownPeople = Math.min(customers || 0, 60);
     $('people').innerHTML = new Array(shownPeople + 1).join(PERSON) + (customers > 60 ? '<b>+ ' + nf0.format(customers - 60) + '</b>' : '');
-    $('affTotal').textContent = customers === null ? '' : 'In ' + (n === 1 ? '1 Monat' : n + ' Monaten') + ' zusammen: ' + usd(per * customers * n);
-    $('aProfit').textContent = usd(out.profit);
-    $('aPer').textContent = usd(per);
-    $('aCust').textContent = customers === null ? '—' : nf0.format(customers);
-    $('aVolume').textContent = customers === null ? '—' : usd(customers * stake);
+
+    if(ownRaw !== null){
+      $('c1a').textContent = 'Ein Kunde macht Gewinn';
+      $('c1c').textContent = 'im Monat (deine Annahme)';
+    } else {
+      $('c1a').textContent = 'Ein Kunde setzt ' + usd(stake) + ' ein. Sein Konto macht';
+      $('c1c').textContent = 'Gewinn im Monat, bevor geteilt wird';
+    }
+    $('c1b').textContent = usd(out.profit);
+    $('c2a').textContent = 'Davon bekommst du ' + nf1.format(rate) + ' %' + (state.base === 'pool' ? ' vom Affiliate-Anteil' : '');
+    $('c2b').textContent = usd(per);
+    $('c2c').textContent = 'im Monat, pro Kunde';
+    $('c3a').textContent = customers === null ? 'Deine Kunden' : 'Mal ' + kunden(customers);
+    $('c3b').textContent = customers === null ? '—' : usd(per * customers);
+    $('c3c').textContent = 'im Monat für dich';
+    $('affTotal').textContent = customers === null ? '' : 'In ' + (n === 1 ? '1 Monat' : n + ' Monaten') + ' sind das ' + usd(per * customers * n);
   }
 
   function render(){
     var v = readShared();
     showError('error', v.errors);
     press('#factors button, #factorsTop button', function(b){ return +b.getAttribute('data-f') === state.factor; });
-    press('#custChips button', function(b){ return +b.getAttribute('data-k') === F.parse($('kunden').value, true); });
     press('#baseChips button', function(b){ return b.getAttribute('data-base') === state.base; });
     renderFunded();
     renderPickers(v);
@@ -335,6 +363,7 @@
   function refocus(sel){ var b = document.querySelector(sel); if(b) b.focus({ preventScroll:true }); }
   function useStrategy(s){
     state.strategy = s;
+    if(state.data === 'avg') setPct(average());
     render();
   }
 
@@ -351,9 +380,14 @@
     });
   });
   onClick('modeChips', 'data-z', function(x){ state.compound = x === '1'; render(); });
-  onClick('scenarios', 'data-pct', function(x){ $('pct').value = x.replace('-', '−').replace('.', ','); render(); });
-  onClick('custChips', 'data-k', function(x){ $('kunden').value = x; render(); });
-  onClick('zielChips', 'data-w', function(x){ $('ziel').value = nf0.format(+x); render(); });
+  onClick('scenarios', 'data-pct', function(x){ setPct(x === 'avg' ? average() : x); render(); });
+  onClick('dataChips', 'data-d', function(x){
+    if(x === state.data) return;
+    state.data = x;
+    if(x === 'avg') setPct(average());
+    render();
+  });
+  $('zielSlider').addEventListener('input', function(){ $('ziel').value = nf0.format(+this.value); render(); });
   onClick('affModes', 'data-a', function(x){ state.affMode = x; render(); });
   onClick('baseChips', 'data-base', function(x){ state.base = x; render(); });
   $('monate2').addEventListener('input', function(){ $('monate').value = this.value; render(); });
@@ -394,7 +428,7 @@
   /* Szenario im Link: ?basis=1000&strategie=momentum&faktor=11&monate=12&zins=0&tab=aff */
   $('copyLink').addEventListener('click', function(){
     var q = new URLSearchParams({ basis:$('basis').value, strategie:state.strategy, faktor:state.factor, monate:$('monate').value, zins:state.compound ? 1 : 0, tab:state.tab });
-    if(state.strategy === 'own') q.set('pct', $('pct').value);
+    if(state.data === 'avg'){ q.set('daten', 'avg'); q.set('pct', $('pct').value); }
     if(state.tab === 'aff'){ q.set('kunde', $('kunde').value); q.set('kunden', $('kunden').value); q.set('ziel', $('ziel').value); q.set('modus', state.affMode); }
     var url = location.origin + location.pathname + '?' + q.toString() + '#rechner';
     var done = function(t){ $('copyLink').textContent = t; setTimeout(function(){ $('copyLink').textContent = 'Link kopieren'; }, 2500); };
@@ -406,9 +440,47 @@
   ['basis','pct','monate','kunde','kunden','ziel'].forEach(function(k){ if(q.has(k)) $(k).value = q.get(k).slice(0, 14); });
   if(F.FACTORS.indexOf(+q.get('faktor')) !== -1) state.factor = +q.get('faktor');
   if(q.get('zins') === '0') state.compound = false;
-  if(q.get('modus') === 'want') state.affMode = 'want';
-  if(['core','momentum','own'].indexOf(q.get('strategie')) !== -1) state.strategy = q.get('strategie');
+  if(q.get('modus') === 'want' || q.get('modus') === 'have') state.affMode = q.get('modus');
+  if(['core','momentum'].indexOf(q.get('strategie')) !== -1) state.strategy = q.get('strategie');
+  if(q.get('daten') === 'avg' || q.get('strategie') === 'own'){ state.data = 'avg'; if(!q.has('pct')) setPct(average()); }
   if(q.get('tab') === 'aff') setTab('aff');
+
+  /* Hilfetexte am Fragezeichen: Maus darüber, Tastatur oder antippen. */
+  var tip = document.createElement('div'), tipFor = null, tipPinned = false;
+  tip.className = 'fr-tip'; tip.id = 'frTip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  document.querySelector('.fr').appendChild(tip);
+  function hideTip(){
+    if(tipFor){ tipFor.setAttribute('aria-expanded', 'false'); tipFor.removeAttribute('aria-describedby'); }
+    tip.hidden = true; tipFor = null; tipPinned = false;
+  }
+  function showTip(b){
+    if(tipFor !== b) hideTip();
+    tipFor = b;
+    tip.textContent = b.getAttribute('data-help');
+    tip.hidden = false;
+    b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-describedby', 'frTip');
+    var r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    var zoom = tip.getBoundingClientRect().width / tip.offsetWidth || 1;
+    var w = tip.getBoundingClientRect().width, h = tip.getBoundingClientRect().height;
+    var left = Math.max(10, Math.min(r.left + r.width / 2 - w / 2, vw - w - 10));
+    var top = r.bottom + 8;
+    if(top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 8);
+    tip.style.left = (left / zoom) + 'px'; tip.style.top = (top / zoom) + 'px';
+  }
+  all('.fr-help').forEach(function(b){
+    b.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') showTip(b); });
+    b.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse' && !tipPinned) hideTip(); });
+    b.addEventListener('focus', function(){ if(b.matches(':focus-visible')) showTip(b); });
+    b.addEventListener('blur', function(){ if(tipFor === b) hideTip(); });
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      if(tipFor === b && tipPinned){ hideTip(); return; }
+      showTip(b); tipPinned = true;
+    });
+  });
+  document.addEventListener('pointerdown', function(e){ if(tipFor && !e.target.closest('.fr-help')) hideTip(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideTip(); });
+  window.addEventListener('scroll', function(){ if(tipFor) hideTip(); }, { passive:true });
 
   drawCurve('curveCore', 'core');
   drawCurve('curveMom', 'momentum');
