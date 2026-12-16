@@ -97,6 +97,26 @@
     return { rows:rows, trading:trading, low:low, split:split(cumDist), end:end };
   }
 
+  /* Team-Rechnung. UNGEFÄHRE WERTE, bis der Vergütungsplan vorliegt:
+     Einnahme pro Partner und Ebene (Plan + Rebates) in Prozent des Monatsgewinns
+     auf dem Konto dieses Partners. Ebene 1–3 zurückgerechnet aus einem fremden
+     Zielrechner (1.000 $, 10×, 2 %: ca. 16 / 12,4 / 10,5 $), Ebene 4–7 angenähert.
+     Mit dem echten Plan nur diese beiden Werte austauschen. */
+  var TEAM = { rates:[8.2, 6.2, 5.3, 4, 2.5, 2.5, 2.5], planShare:0.35 };
+
+  /* Füllt Ebene für Ebene auf (directs, directs², …), bis das Monatsziel erreicht ist. */
+  function team(o){
+    var levels = [], sum = 0, partners = 0;
+    for(var i = 0; i < TEAM.rates.length && sum < o.goal - 1e-9; i++){
+      var per = Math.max(o.profit, 0) * TEAM.rates[i] / 100;
+      if(!(per > 0)) break;
+      var n = Math.min(Math.pow(o.directs, i + 1), Math.ceil((o.goal - sum) / per - 1e-9));
+      levels.push({ level:i + 1, partners:n, income:n * per });
+      sum += n * per; partners += n;
+    }
+    return { reached:sum >= o.goal - 1e-9, levels:levels, partners:partners, income:sum };
+  }
+
   /* Deutsche Eingaben: "1.000", "1,9", "-1". thousands = Punkt als Tausendertrenner. */
   function parse(text, thousands){
     var t = String(text).trim().replace(/−/g, '-').replace(/\s|%/g, '');
@@ -107,7 +127,7 @@
   }
 
   var api = { FACTORS:FACTORS, SPLIT:SPLIT, SHEETS:SHEETS, allMonths:allMonths, trade:trade,
-              split:split, affiliate:affiliate, run:run, parse:parse };
+              split:split, affiliate:affiliate, TEAM:TEAM, team:team, run:run, parse:parse };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RXFunded = api;
 })(this);

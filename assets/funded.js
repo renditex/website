@@ -13,7 +13,7 @@
   var SHORT = function(m){ return MONTHS[m.month] + ' ' + m.year; };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var state = { strategy:'core', data:'hist', factor:11, compound:true, base:'total', affMode:'want', tab:'inv' };
+  var state = { strategy:'core', data:'hist', factor:11, compound:true, base:'total', affMode:'want', directs:5, tab:'inv' };
   var playTimer = null, chartData = null;
 
   /* ---------- Eingaben ---------- */
@@ -170,8 +170,8 @@
     }
     $('affModes').hidden = !aff;
     $('calcTitle').textContent = aff ? 'So verdienst du als Affiliate' : 'So wächst dein Investment';
-    $('stratLegend').textContent = aff ? 'Strategie deiner Kunden' : 'Strategie';
-    $('factorLegend').textContent = aff ? 'Faktor deiner Kunden' : 'Faktor';
+    $('stratLegend').textContent = aff ? 'Strategie deiner Partner' : 'Strategie';
+    $('factorLegend').textContent = aff ? 'Faktor deiner Partner' : 'Faktor';
     press('#scenarios button', function(b){ var x = b.getAttribute('data-pct'); return (x === 'avg' ? average() : +x) === v.pct; });
     all('.js-months-label').forEach(function(el){ el.textContent = monthsText(v.months); });
     all('.js-months').forEach(function(el){ el.value = v.months; setFill(el); });
@@ -264,7 +264,63 @@
   var PERSON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.4"/><path d="M3.5 22c0-5 3.8-8.4 8.5-8.4s8.5 3.4 8.5 8.4z"/></svg>';
   /* Der Monatsschnitt kommt immer aus 12 Monaten; die Zeitleiste ändert nur die Summe. */
   var AFF_MONTHS = 12;
+  var partner = function(x){ return nf0.format(x) + ' Partner'; };
+  var mitPartnern = function(x){ return nf0.format(x) + (x === 1 ? ' Partner' : ' Partnern'); };
+  var round = function(n){ return nf0.format(n) + ' USD'; };
+  var WAYS = [2, 3, 5, 7, 10];
+  function renderTeam(v){
+    var errors = [];
+    var stake = F.parse($('kunde').value, true), goal = F.parse($('teamZiel').value, true);
+    var badStake = stake === null || !(stake > 0) || stake > 1e9;
+    var badGoal = goal === null || !(goal > 0) || goal > 1e9;
+    $('kunde').setAttribute('aria-invalid', badStake);
+    $('teamZiel').setAttribute('aria-invalid', badGoal);
+    if(badStake) errors.push('Bitte als Einsatz je Partner einen Betrag über 0 eingeben.');
+    if(badGoal) errors.push('Bitte als Wunschverdienst einen Betrag über 0 eingeben.');
+    if(!badGoal) $('teamZielSlider').value = goal;
+    setFill($('teamZielSlider'));
+    press('#directChips button', function(b){ return +b.getAttribute('data-n') === state.directs; });
+
+    var sel = selection({ pct:v.pct, months:AFF_MONTHS });
+    if(!sel) errors.push('Bitte zuerst das Monatsergebnis prüfen.');
+    showError('affError', errors);
+    $('teamResult').hidden = !!errors.length;
+    if(errors.length) return;
+
+    var profit = F.run(stake, state.factor, sel.months, false).split.distributable / AFF_MONTHS;
+    var calc = function(d){ return F.team({ profit:profit, directs:d, goal:goal }); };
+    var out = calc(state.directs), depth = out.levels.length;
+    var ebenen = function(n){ return n === 1 ? '1 Ebene' : n + ' Ebenen'; };
+    if(out.reached){
+      $('teamCap').textContent = 'Dafür brauchst du ungefähr';
+      $('teamBig').textContent = partner(out.partners);
+      $('teamSub').textContent = 'auf ' + ebenen(depth) + ', mit je ' + usd(stake) + ' Einsatz';
+    } else {
+      $('teamCap').textContent = profit > 0 ? 'Dafür braucht es' : '';
+      $('teamBig').textContent = profit > 0 ? 'mehr als 7 Ebenen' : '—';
+      $('teamSub').textContent = profit > 0 ? 'Wähle mehr Partner pro Person oder ein kleineres Ziel.' : 'In diesem Szenario gibt es keine Provision.';
+    }
+    $('teamLevels').innerHTML = out.reached ? out.levels.map(function(l){
+      return '<li><span>Ebene ' + l.level + (l.level === 1 ? '<small>deine Direkten</small>' : '') + '</span><b>' + partner(l.partners) + '</b><em>ca. ' + round(l.income) + '</em></li>';
+    }).join('') : '';
+    $('teamMix').hidden = !out.reached;
+    var plan = Math.round(out.income * F.TEAM.planShare);
+    $('teamPlan').textContent = 'ca. ' + round(plan);
+    $('teamRebate').textContent = 'ca. ' + round(Math.round(out.income) - plan);
+    $('teamWays').innerHTML = WAYS.map(function(d){
+      var w = calc(d), on = d === state.directs;
+      return '<tr' + (on ? ' class="on"' : '') + '><th scope="row"><button type="button" data-n="' + d + '" aria-pressed="' + on + '">' + partner(d) + '</button></th>' +
+        (w.reached ? '<td>' + w.levels.length + '</td><td>' + nf0.format(w.partners) + '</td>'
+                   : '<td colspan="2">' + (profit > 0 ? 'mehr als 7 Ebenen' : '—') + '</td>') + '</tr>';
+    }).join('');
+  }
+
   function renderAffiliate(v){
+    var team = state.affMode === 'team';
+    press('#affModes button', function(b){ return b.getAttribute('data-a') === state.affMode; });
+    all('.js-direct-only').forEach(function(el){ el.hidden = team; });
+    if(team){ $('affResult').hidden = true; renderTeam(v); return; }
+    $('teamResult').hidden = true;
     var errors = [];
     var want = state.affMode === 'want';
     var stake = F.parse($('kunde').value, true);
@@ -282,14 +338,13 @@
     $('kunden').setAttribute('aria-invalid', badK);
     $('ziel').setAttribute('aria-invalid', badGoal);
     $('rate').setAttribute('aria-invalid', badRate);
-    if(badStake) errors.push('Bitte als Einsatz je Kunde einen Betrag über 0 eingeben.');
-    if(badOwn) errors.push('Bitte als Gewinn je Kunde 0 oder einen positiven Betrag eingeben.');
-    if(badK) errors.push('Bitte eine ganze Zahl von Kunden ab 0 eingeben.');
+    if(badStake) errors.push('Bitte als Einsatz je Partner einen Betrag über 0 eingeben.');
+    if(badOwn) errors.push('Bitte als Gewinn je Partner 0 oder einen positiven Betrag eingeben.');
+    if(badK) errors.push('Bitte eine ganze Zahl von Partnern ab 0 eingeben.');
     if(badGoal) errors.push('Bitte als Wunschverdienst einen Betrag über 0 eingeben.');
     if(badRate) errors.push('Bitte als Satz eine Zahl zwischen 0 und 100 eingeben.');
     $('rateNote').textContent = rate === 4 ? '4 % laut Vergütungsplan' : 'Eigene Annahme';
 
-    press('#affModes button', function(b){ return b.getAttribute('data-a') === state.affMode; });
     $('haveWrap').hidden = want;
     $('wantWrap').hidden = !want;
     if(!badK && k !== null) $('kundenSlider').value = k;
@@ -311,31 +366,30 @@
 
     var per = out.perCustomer, n = v.months;
     var customers = want ? (per > 0 ? Math.ceil(goal / per - 1e-9) : null) : k;
-    var kunden = function(x){ return nf0.format(x) + (x === 1 ? ' Kunde' : ' Kunden'); };
     if(want){
       $('affCap').textContent = 'Dafür brauchst du';
-      $('affBig').textContent = customers === null ? '—' : kunden(customers);
+      $('affBig').textContent = customers === null ? '—' : partner(customers);
       $('affSub').textContent = customers === null ? 'In diesem Szenario gibt es keine Provision.' : 'mit je ' + usd(stake) + ' Einsatz';
     } else {
       $('affCap').textContent = 'Du verdienst im Schnitt';
       $('affBig').textContent = usd(per * customers);
-      $('affSub').textContent = 'im Monat, mit ' + kunden(customers) + ' und je ' + usd(stake) + ' Einsatz';
+      $('affSub').textContent = 'im Monat, mit ' + mitPartnern(customers) + ' und je ' + usd(stake) + ' Einsatz';
     }
     var shownPeople = Math.min(customers || 0, 60);
     $('people').innerHTML = new Array(shownPeople + 1).join(PERSON) + (customers > 60 ? '<b>+ ' + nf0.format(customers - 60) + '</b>' : '');
 
     if(ownRaw !== null){
-      $('c1a').textContent = 'Ein Kunde macht Gewinn';
+      $('c1a').textContent = 'Ein Partner macht Gewinn';
       $('c1c').textContent = 'im Monat (deine Annahme)';
     } else {
-      $('c1a').textContent = 'Ein Kunde setzt ' + usd(stake) + ' ein. Sein Konto macht';
+      $('c1a').textContent = 'Ein Partner setzt ' + usd(stake) + ' ein. Sein Konto macht';
       $('c1c').textContent = 'Gewinn im Monat, bevor geteilt wird';
     }
     $('c1b').textContent = usd(out.profit);
     $('c2a').textContent = 'Davon bekommst du ' + nf1.format(rate) + ' %' + (state.base === 'pool' ? ' vom Affiliate-Anteil' : '');
     $('c2b').textContent = usd(per);
-    $('c2c').textContent = 'im Monat, pro Kunde';
-    $('c3a').textContent = customers === null ? 'Deine Kunden' : 'Mal ' + kunden(customers);
+    $('c2c').textContent = 'im Monat, pro Partner';
+    $('c3a').textContent = customers === null ? 'Deine Partner' : 'Mal ' + partner(customers);
     $('c3b').textContent = customers === null ? '—' : usd(per * customers);
     $('c3c').textContent = 'im Monat für dich';
     $('affTotal').textContent = customers === null ? '' : 'In ' + (n === 1 ? '1 Monat' : n + ' Monaten') + ' sind das ' + usd(per * customers * n);
@@ -389,10 +443,13 @@
   });
   $('zielSlider').addEventListener('input', function(){ $('ziel').value = nf0.format(+this.value); render(); });
   onClick('affModes', 'data-a', function(x){ state.affMode = x; render(); });
+  onClick('directChips', 'data-n', function(x){ state.directs = +x; render(); });
+  onClick('teamWays', 'data-n', function(x){ state.directs = +x; render(); refocus('#teamWays button[data-n="' + x + '"]'); });
+  $('teamZielSlider').addEventListener('input', function(){ $('teamZiel').value = nf0.format(+this.value); render(); });
   onClick('baseChips', 'data-base', function(x){ state.base = x; render(); });
   $('monate2').addEventListener('input', function(){ $('monate').value = this.value; render(); });
   $('kundenSlider').addEventListener('input', function(){ $('kunden').value = this.value; render(); });
-  ['basis','pct','monate','kunde','own','kunden','ziel','rate'].forEach(function(id){ $(id).addEventListener('input', render); });
+  ['basis','pct','monate','kunde','own','kunden','ziel','teamZiel','rate'].forEach(function(id){ $(id).addEventListener('input', render); });
   $('play').addEventListener('click', play);
   $('chart').addEventListener('pointermove', function(e){ pointAt(e.clientX); });
   $('chart').addEventListener('pointerdown', function(e){ pointAt(e.clientX); });
@@ -429,7 +486,7 @@
   $('copyLink').addEventListener('click', function(){
     var q = new URLSearchParams({ basis:$('basis').value, strategie:state.strategy, faktor:state.factor, monate:$('monate').value, zins:state.compound ? 1 : 0, tab:state.tab });
     if(state.data === 'avg'){ q.set('daten', 'avg'); q.set('pct', $('pct').value); }
-    if(state.tab === 'aff'){ q.set('kunde', $('kunde').value); q.set('kunden', $('kunden').value); q.set('ziel', $('ziel').value); q.set('modus', state.affMode); }
+    if(state.tab === 'aff'){ q.set('kunde', $('kunde').value); q.set('kunden', $('kunden').value); q.set('ziel', $('ziel').value); q.set('modus', state.affMode); if(state.affMode === 'team'){ q.set('teamZiel', $('teamZiel').value); q.set('direkte', state.directs); } }
     var url = location.origin + location.pathname + '?' + q.toString() + '#rechner';
     var done = function(t){ $('copyLink').textContent = t; setTimeout(function(){ $('copyLink').textContent = 'Link kopieren'; }, 2500); };
     var fallback = function(){ history.replaceState(null, '', url); done('Link steht in der Adresszeile'); };
@@ -437,10 +494,11 @@
     else fallback();
   });
   var q = new URLSearchParams(location.search);
-  ['basis','pct','monate','kunde','kunden','ziel'].forEach(function(k){ if(q.has(k)) $(k).value = q.get(k).slice(0, 14); });
+  ['basis','pct','monate','kunde','kunden','ziel','teamZiel'].forEach(function(k){ if(q.has(k)) $(k).value = q.get(k).slice(0, 14); });
   if(F.FACTORS.indexOf(+q.get('faktor')) !== -1) state.factor = +q.get('faktor');
   if(q.get('zins') === '0') state.compound = false;
-  if(q.get('modus') === 'want' || q.get('modus') === 'have') state.affMode = q.get('modus');
+  if(['want','have','team'].indexOf(q.get('modus')) !== -1) state.affMode = q.get('modus');
+  if(WAYS.indexOf(+q.get('direkte')) !== -1) state.directs = +q.get('direkte');
   if(['core','momentum'].indexOf(q.get('strategie')) !== -1) state.strategy = q.get('strategie');
   if(q.get('daten') === 'avg' || q.get('strategie') === 'own'){ state.data = 'avg'; if(!q.has('pct')) setPct(average()); }
   if(q.get('tab') === 'aff') setTab('aff');
