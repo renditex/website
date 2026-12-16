@@ -12,7 +12,7 @@ window.RX_DATA.hyperocket = {
   name: 'HyperRocket',
   status: 'active', // active | watching | paused | ended
 
-  updatedAt: '2026-11-11', // Datum des Account-Snapshots, einzige Quelle fuer "Stand: ..."
+  updatedAt: '2026-12-16', // Datum des Account-Snapshots, einzige Quelle fuer "Stand: ..."
   metaTags: ['Aktiv', 'Praxistest', 'Eigener Account', 'Laufende Updates'],
 
   websiteUrl: 'https://hyperocket.io/?ref=RenditeX',
@@ -24,23 +24,28 @@ window.RX_DATA.hyperocket = {
   // HypeRocket-Dashboard. "Gesamt verdient" und der ROI-Fortschritt
   // sind Dashboard-Begriffe und bewusst NICHT gleich Gewinn/Auszahlung.
   accountSnapshot: {
-    date: '2026-11-11',
-    activeInvestmentUsdt: 8510.65,
-    availableBalanceUsd: 37.75,
-    totalEarnedDisplayedUsd: 7722.80,
-    roiProgressPercent: 90,
+    date: '2026-12-16',
+    activeInvestmentUsdt: 9057.17,
+    availableBalanceUsd: 499.48,
+    totalEarnedDisplayedUsd: 9244.95,
+    roiProgressPercent: 101.4,
     roiMaxPercent: 250,
-    roiEarnedDisplayedUsd: 7657.80,
-    roiTargetDisplayedUsd: 21276.63,
+    roiEarnedDisplayedUsd: 9179.96,
+    roiTargetDisplayedUsd: 22642.93,
     dailyPerformancePercent: 0.42,
-    dailyEarnedDisplayedUsd: 35.74
-    // "Provisionen heute" (dailyCommissionsUsd) bewusst weggelassen: im
-    // aktuellen Dashboard-Stand nicht erfasst — keinen alten Wert stehen lassen.
+    dailyEarnedDisplayedUsd: 40.53,
+    dailyCommissionsUsd: 2.49
   },
 
   // Echte, tatsaechlich ausgezahlte Betraege (USD-Werte laut Dashboard).
   // Summe, Anzahl, Monatswerte und Chart werden daraus berechnet.
   withdrawals: [
+    { date:'2026-12-05', amount:109.14, asset:'USDC', network:'SOL' },
+    { date:'2026-12-03', amount:176.19, asset:'USDC', network:'SOL' },
+    { date:'2026-12-01', amount:123.47, asset:'USDC', network:'SOL' },
+    { date:'2026-11-30', amount:405.29, asset:'HYPE', network:'SOL' },
+    { date:'2026-11-24', amount:285.48, asset:'USDC', network:'SOL' },
+    { date:'2026-11-23', amount:273.27, asset:'USDC', network:'SOL' },
     { date:'2026-10-19', amount:40.00,  asset:'HYPE', network:'SOL' },
     { date:'2026-09-25', amount:165.78, asset:'USDC', network:'SOL' },
     { date:'2026-09-19', amount:157.02, asset:'USDC', network:'SOL' },
@@ -76,8 +81,10 @@ window.RX_DATA.hyperocket = {
     { dateLabel:'August 2026', title:'Weitere Auszahlungen bis 16.08.', text:'Auch im August kommen weitere dokumentierte Auszahlungen hinzu.' },
     { dateLabel:'18.08.2026', title:'Account-Snapshot nach fünf Monaten', text:'In meinem Video ordne ich meinen Stand nach fünf Monaten ein — hier halte ich den Account-Stand direkt danach fest.' },
     { dateLabel:'September 2026', title:'Weitere Auszahlungen bis 25.09.', text:'Im September kommen sieben weitere dokumentierte Auszahlungen mit zusammen 1.490,99 $ hinzu.' },
-    { dateLabel:'19.10.2026', title:'Letzte dokumentierte Auszahlung', text:'Eine kleine Auszahlung in HYPE über 40 $.' },
-    { dateLabel:'11.11.2026', title:'Aktueller Account-Snapshot', text:'Neuer Dashboard-Stand: 8.510,65 USDT aktiv investiert, ROI-Fortschritt laut Dashboard 90 %. Insgesamt sind jetzt 26 Auszahlungen dokumentiert.' }
+    { dateLabel:'19.10.2026', title:'Auszahlung in HYPE', text:'Eine kleine Auszahlung in HYPE über 40 $.' },
+    { dateLabel:'11.11.2026', title:'Account-Snapshot im November', text:'Dashboard-Stand: 8.510,65 USDT aktiv investiert, ROI-Fortschritt laut Dashboard 90 %. 26 Auszahlungen sind dokumentiert.' },
+    { dateLabel:'23.11. bis 05.12.2026', title:'Sechs weitere Auszahlungen', text:'In knapp zwei Wochen kommen sechs Auszahlungen mit zusammen 1.372,84 $ hinzu. Insgesamt sind jetzt 32 Auszahlungen dokumentiert.' },
+    { dateLabel:'16.12.2026', title:'Aktueller Account-Snapshot', text:'Neuer Dashboard-Stand: 9.057,17 USDT aktiv investiert. Der ROI-Fortschritt liegt laut Dashboard jetzt bei 101,4 % und damit über der 100-%-Marke.' }
   ],
 
   // Anbieterangaben aus der offiziellen HypeRocket-Praesentation.
@@ -170,11 +177,11 @@ window.RX_DATA.hyperocket = {
   ],
 
   faq: [
-    { q:'Wie viel habe ich aktuell bei HyperRocket investiert?', a:'Mein Account zeigt am 11.11.2026 eine aktive Investition von 8.510,65 USDT.' },
-    { q:'Wie viel wurde bisher ausgezahlt?', a:'Die hier dokumentierten 26 Auszahlungen ergeben zusammen 5.133,38 $.' },
-    { q:'Sind 5.133,38 $ mein Gewinn?', a:'Nicht automatisch. Auf der Seite werden Auszahlungen bewusst getrennt von Gewinn bzw. anderen Dashboard-Kennzahlen dargestellt.' },
-    { q:'Was bedeutet der ROI-Fortschritt von 90 %?', a:'Das ist die Bezeichnung bzw. Darstellung in meinem HypeRocket-Dashboard. Die Seite leitet daraus keine zusätzlichen Versprechen oder Garantien ab.' },
-    { q:'Wie aktuell sind die Daten?', a:'Der aktuelle Account-Snapshot ist vom 11.11.2026. Die letzte hier dokumentierte Auszahlung stammt vom 19.10.2026.' },
+    { q:'Wie viel habe ich aktuell bei HyperRocket investiert?', a:'Mein Account zeigt am 16.12.2026 eine aktive Investition von 9.057,17 USDT.' },
+    { q:'Wie viel wurde bisher ausgezahlt?', a:'Die hier dokumentierten 32 Auszahlungen ergeben zusammen 6.506,22 $.' },
+    { q:'Sind 6.506,22 $ mein Gewinn?', a:'Nicht automatisch. Auf der Seite werden Auszahlungen bewusst getrennt von Gewinn bzw. anderen Dashboard-Kennzahlen dargestellt.' },
+    { q:'Was bedeutet der ROI-Fortschritt von 101,4 %?', a:'Das ist die Bezeichnung bzw. Darstellung in meinem HypeRocket-Dashboard. Die Seite leitet daraus keine zusätzlichen Versprechen oder Garantien ab.' },
+    { q:'Wie aktuell sind die Daten?', a:'Der aktuelle Account-Snapshot ist vom 16.12.2026. Die letzte hier dokumentierte Auszahlung stammt vom 05.12.2026.' },
     { q:'Ist der Link zu HyperRocket ein Partnerlink?', a:'Ja. Wenn du dich darüber registrierst, kann ich eine Vergütung erhalten. Für dich entstehen dadurch keine zusätzlichen Kosten.' }
   ],
 
