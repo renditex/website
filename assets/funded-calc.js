@@ -5,7 +5,7 @@
 (function(root){
   'use strict';
 
-  var FACTORS = [3, 6, 10, 11];
+  var FACTORS = [3, 6, 11];
   var SPLIT = { investor:65, affiliate:20, company:10, trading:5 };
 
   /* Core Data Sheet 12/2026, Spalte "net" (nach Kosten), Juni 2025 bis Nov 2026.
